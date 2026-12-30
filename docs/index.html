@@ -752,14 +752,14 @@ html.cerah .sbox input,.sbox input{background:none;border:0}
 .tb-a{display:grid;grid-template-columns:1fr;gap:6px}
 @media(min-width:700px){.tb-a{grid-template-columns:1fr 1.4fr auto auto}}
 .rk-cats,.rk-nav,.rk-folders,.rk-more,.rk-empty{grid-column:1/-1;min-width:0}
-.rk-cats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.rk-cat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;padding:12px 4px 10px;border:1px solid transparent;border-radius:14px;background:var(--card);color:var(--tx);font:inherit;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(14,100,112,.08);transition:transform .12s}
+.rk-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px}
+.rk-cat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;padding:12px 2px 10px;border:1px solid transparent;border-radius:14px;background:var(--card);color:var(--tx);font:inherit;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(14,100,112,.08);transition:transform .12s}
 .rk-cat:hover{transform:translateY(-2px)}
 .rk-cat i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(10,139,151,.12);color:var(--acc,#0a8b97)}
-.rk-cat b{display:flex;align-items:center;justify-content:center;width:100%;min-height:30px;font-size:12px;line-height:15px;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.rk-cat b{display:flex;align-items:center;justify-content:center;width:100%;min-height:30px;font-size:11px;line-height:14px;overflow-wrap:anywhere}
 .rk-cat small{font-size:11px;opacity:.65}
 .rk-cat.on{background:var(--acc,#0a8b97);color:#fff} .rk-cat.on i{background:rgba(255,255,255,.2);color:#fff}
-@media(max-width:899px){.rk-cats{grid-auto-columns:84px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.rk-cats::-webkit-scrollbar{display:none}}
+@media(max-width:899px){.rk-cats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.rk-cats::-webkit-scrollbar{display:none}}
 .rak svg{flex:0 0 auto;color:var(--acc,#0a8b97)}
 .rk-folders .rak b{white-space:normal;line-height:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:699px){.tb #dCount{flex:1 0 100%}}
@@ -2915,6 +2915,7 @@ function renderDigital() {
 ['dCari', 'dJenjang', 'dKat'].forEach(i => $(i).oninput = () => { RAK.dGrid.n = RAK_HAL; renderDigital(); });
 /* ----- Folder pengelompokan buku digital: Kelompok umum -> Folder seri -> Buku ----- */
 const RAK_HAL = 60;
+const SINGKAT_KEL = { 'Sosial & Pengembangan Diri': 'Sosial & Motivasi' };
 const RAK = { dGrid: { g: '', s: '', n: RAK_HAL }, sGrid: { g: '', s: '', n: RAK_HAL } };
 const KELOMPOK = ['Cerita & Novel', 'Komik', 'Agama', 'Pelajaran & Ujian', 'Bahasa', 'Sains & Matematika', 'Teknologi & Kesehatan',
   'Sejarah & Tokoh', 'Sosial & Pengembangan Diri', 'Seni & Olahraga', 'Pendidikan & Karier', 'Referensi & Umum', 'Lainnya'];
@@ -3001,7 +3002,7 @@ function rakRender(id, rows, all, q, kartu, kosong) {
     if (st.g && !rows.some(b => kelompokBuku(b) === st.g)) st.g = st.s = '';
     const c = {}; rows.forEach(b => { const g = kelompokBuku(b); c[g] = (c[g] || 0) + 1; });
     atas = '<div class="rk-cats">' + KELOMPOK.concat(Object.keys(c).filter(g => !KELOMPOK.includes(g))).filter(g => c[g]).map(g =>
-      `<button type="button" class="rk-cat${g === st.g ? ' on' : ''}" data-rg="${esc(g)}" aria-pressed="${g === st.g}"><i>${ikonKel(g)}</i><b>${esc(g)}</b><small>${fmt(c[g])}</small></button>`).join('') + '</div>';
+      `<button type="button" title="${esc(g)}" class="rk-cat${g === st.g ? ' on' : ''}" data-rg="${esc(g)}" aria-pressed="${g === st.g}"><i>${ikonKel(g)}</i><b>${esc(SINGKAT_KEL[g] || g)}</b><small>${fmt(c[g])}</small></button>`).join('') + '</div>';
     daftar = st.g ? rows.filter(b => kelompokBuku(b) === st.g) : [];
     isi = daftar;
     if (!st.g) { if (rows.length) pesan = 'Pilih folder di atas untuk melihat bukunya, atau ketik judul di kolom pencarian.'; }
@@ -3280,6 +3281,27 @@ function bukaPreview(b) {
   $('rFrame').classList.remove('hide'); $('rFrame').src = 'https://drive.google.com/file/d/' + b.fileId + '/preview';
   if (SISWA_TOK) google.script.run.withSuccessHandler(cekAuth).simpanProgres(SISWA_TOK, b.kode, 0, 0); // dicatat "pernah dibuka" (tanpa halaman)
 }
+/* PDF besar: pdf.js meminta potongan yang diperlukan saja; tiap potongan dicoba sampai 3 kali */
+function bukaBertahap(lib, b, ukuran, tok) {
+  return new Promise((ok, tolak) => {
+    const kirim = new lib.PDFDataRangeTransport(ukuran, null);
+    let tugas = null;
+    kirim.requestDataRange = async (a, z) => {
+      for (let coba = 0; coba < 3; coba++) {
+        if (tok !== pdfTok) return;
+        const r = await panggilServer('ambilPotongan', b.kode, a, z - a, tokBaca());
+        if (r && r.ok && r.data) return kirim.onDataRange(a, Uint8Array.from(atob(r.data), c => c.charCodeAt(0)));
+      }
+      if (tok !== pdfTok) return;
+      tolak(new Error('gagal baca'));
+      if (pdfDoc) { $('pdfMsg').classList.remove('hide'); $('pdfMsg').textContent = 'Halaman gagal dimuat. Periksa internet, lalu tutup dan buka lagi buku ini.'; }
+      else if (tugas) tugas.destroy();
+    };
+    $('pdfMsg').textContent = 'Buku besar (' + Math.round(ukuran / 1e6) + ' MB), memuat halaman...';
+    tugas = lib.getDocument({ range: kirim, rangeChunkSize: 1048576, disableAutoFetch: true, disableStream: true });
+    tugas.promise.then(ok, tolak);
+  });
+}
 async function bukaPdf(b) {
   const tok = ++pdfTok; tutupEpub();
   $('rFrame').classList.add('hide'); $('rFrame').removeAttribute('src'); $('pdfBox').classList.remove('hide');
@@ -3287,10 +3309,12 @@ async function bukaPdf(b) {
   $('pdfMsg').classList.remove('hide'); $('pdfMsg').textContent = 'Menyiapkan buku...';
   try {
     const info = await panggilServer('infoFileBaca', b.kode, tokBaca());
-    if (!info || !info.ok || !info.pdf || info.size > 45e6) throw new Error('fallback');
+    if (!info || !info.ok || !info.pdf) throw new Error('fallback');
     const lib = await loadPdfJs();
-    const buf = new Uint8Array(info.size); let off = 0;
-    while (off < info.size) {
+    // file besar: hanya bagian untuk halaman yang dibuka yang diunduh
+    const besar = info.size > 15e6;
+    const buf = new Uint8Array(besar ? 0 : info.size); let off = 0;
+    while (!besar && off < info.size) {
       if (tok !== pdfTok) return;
       const r = await panggilServer('ambilPotongan', b.kode, off, 2097152, tokBaca());
       if (!r || !r.ok) throw new Error('gagal baca');
@@ -3300,7 +3324,7 @@ async function bukaPdf(b) {
       off += n; $('pdfMsg').textContent = 'Memuat buku... ' + Math.round(off / info.size * 100) + '%';
     }
     if (tok !== pdfTok) return;
-    const doc = await lib.getDocument({ data: buf }).promise;
+    const doc = await (besar ? bukaBertahap(lib, b, info.size, tok) : lib.getDocument({ data: buf }).promise);
     if (tok !== pdfTok) { doc.destroy(); return; }
     pdfDoc = doc; pdfZoom = 1;
     const p = progMap[b.kode], start = Math.min(Math.max(1, p && p.halaman ? p.halaman : 1), doc.numPages);
