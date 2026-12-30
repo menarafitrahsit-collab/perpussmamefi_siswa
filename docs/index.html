@@ -407,6 +407,10 @@ main{max-width:1560px;margin:0 auto}
   #rFrame { display:block; width:100%; height:100%; border:0; background:#fff; }
   @media (min-width:700px) { #dGrid, #sGrid { grid-template-columns:repeat(4,1fr); } }
   @media (min-width:1100px) { #dGrid, #sGrid { grid-template-columns:repeat(6,1fr); } }
+  .rak { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; text-align:left; padding:14px; border:1px solid var(--bd); border-radius:12px; background:var(--card); color:var(--tx); font:inherit; cursor:pointer; }
+  .rak:hover { border-color:var(--pri); }
+  .rak .rk-i { font-size:30px; line-height:1; } .rak b { font-size:14px; overflow-wrap:anywhere; } .rak small { color:var(--mut); }
+  .rk-nav, .rk-more { grid-column:1/-1; } .rk-nav { font-size:14px; overflow-wrap:anywhere; }
 /* ===================== TEMA GELAP — mengikuti referensi UI perpustakaan ===================== */
 :root{--bg:#16272a;--sidebg:#1f3438;--card:#213338;--card2:#2a444a;--bd:#2f4b51;--tx:#d9eeee;--mut:#8aa9ac;--pri:#fdd56b;--on:#1a2b2e;--ok:#7fd6a4;--err:#ff8a7a;--side:76px;color-scheme:dark}
 *{scrollbar-color:#3a5a61 transparent}
@@ -965,6 +969,13 @@ html.cerah .sbox input,.sbox input{background:none;border:0}
         <button class="b" id="btnSync" style="margin:0">🔄 Sinkronkan folder Drive</button>
         <a class="b g" id="dFolder" href="#" target="_blank" rel="noopener" style="margin:0;text-align:center;text-decoration:none;padding:10px 14px;border-radius:8px;background:#eef1f5;color:var(--tx);font-size:15px">📁 Buka folder</a>
       </div>
+      <button class="b g" id="btnPeta" style="margin:8px 0 0">🗂️ Baca nama folder dari Drive</button>
+      <details id="dAtur" style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">Atur folder / seri</summary>
+        <div class="empty" id="dAturInfo" style="padding:6px 0"></div>
+        <label style="font-size:13px" for="dKel">Kelompok</label><select id="dKel"></select>
+        <label style="font-size:13px" for="dSeri">Nama seri</label><input id="dSeri" maxlength="60" placeholder="Kosong = tidak diubah">
+        <div class="row" style="margin-top:8px"><button class="b" id="btnAtur" style="margin:0">Terapkan</button><button class="b g" id="btnAuto" style="margin:0">Kembalikan otomatis</button></div>
+      </details>
       <div class="empty" id="dCount" style="margin-top:6px"></div>
       <div id="dMsg" class="msg"></div>
     </div>
@@ -1401,7 +1412,7 @@ function go(t) {
 
 function show(id, type, text) { const e = $(id); e.className = 'msg ' + type; e.textContent = text; }
 function coverImg(url) {
-  return url ? `<img src="${esc(url)}" alt="" onerror="this.style.visibility='hidden'">` : '<img alt="" style="visibility:hidden">';
+  return url ? `<img src="${esc(url)}" loading="lazy" alt="" onerror="this.style.visibility='hidden'">` : '<img alt="" style="visibility:hidden">';
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -2842,22 +2853,157 @@ function renderDigital() {
     return (b.judul + ' ' + b.penulis + ' ' + b.isbn).toLowerCase().includes(q) && (!fj || jj.includes(fj) || jj.includes('Umum')) && (!fk || hasKat(b, fk));
   });
   $('dCount').textContent = rows.length + ' dari ' + all.length + ' buku digital';
-  $('dGrid').innerHTML = rows.length ? rows.map(b => `<div class="dcard">
+  const kartu = b => `<div class="dcard">
     <div class="dcv" data-baca="${esc(b.kode)}">${coverImg(b.cover)}<span class="dfmt">${esc(b.format || 'FILE')}</span>${b.sembunyi ? '<span class="dhid" title="Disembunyikan dari dashboard siswa">🙈 Disembunyikan</span>' : ''}</div>
     <div class="dt" title="${esc(b.judul)}" data-baca="${esc(b.kode)}">${esc(b.judul)}</div>
     <div class="ds" title="${esc(b.penulis)}">${esc(b.penulis || '—')}</div>
     <div class="ds ${b.ddc ? '' : 'late'}">${b.ddc ? esc(b.ddc + ' · ' + b.kategori) : '⚠ Belum ada kategori'}</div>
-    <button class="b g" style="margin:6px 0 0;padding:6px;font-size:12px;width:100%" data-edit="${esc(b.kode)}">✏️ Edit / kategori</button></div>`).join('')
-    : '<div class="empty" style="grid-column:1/-1">' + (all.length ? 'Tidak ada yang cocok.' : 'Belum ada buku digital. Tekan "Sinkronkan folder Drive" atau hubungkan file lewat Edit buku.') + '</div>';
+    <button class="b g" style="margin:6px 0 0;padding:6px;font-size:12px;width:100%" data-edit="${esc(b.kode)}">✏️ Edit / kategori</button><button class="b g" style="margin:4px 0 0;padding:6px;font-size:12px;width:100%" data-atur="${esc(b.kode)}">📁 Folder / seri</button></div>`;
+  rakRender('dGrid', rows, all, q, kartu, all.length ? 'Tidak ada yang cocok.' : 'Belum ada buku digital. Tekan "Sinkronkan folder Drive" atau hubungkan file lewat Edit buku.');
 }
-['dCari', 'dJenjang', 'dKat'].forEach(i => $(i).oninput = renderDigital);
+['dCari', 'dJenjang', 'dKat'].forEach(i => $(i).oninput = () => { RAK.dGrid.n = RAK_HAL; renderDigital(); });
+/* ----- Folder pengelompokan buku digital: Kelompok umum -> Folder seri -> Buku ----- */
+const RAK_HAL = 60;
+const RAK = { dGrid: { g: '', s: '', n: RAK_HAL }, sGrid: { g: '', s: '', n: RAK_HAL } };
+const KELOMPOK = ['Cerita & Novel', 'Komik', 'Agama', 'Pelajaran & Ujian', 'Bahasa', 'Sains & Matematika', 'Teknologi & Kesehatan',
+  'Sejarah & Tokoh', 'Sosial & Pengembangan Diri', 'Seni & Olahraga', 'Pendidikan & Karier', 'Referensi & Umum', 'Lainnya'];
+const KATA_KELOMPOK = [
+  ['Komik', /komik|comic|manga|manhwa|webtoon/],
+  ['Pelajaran & Ujian', /pelajaran|paket|utbk|snbt|ujian|modul ajar|\bkelas\s*(\d|[ivx]+\b)|\blks\b/],
+  ['Agama', /agama|islam|qur.?an|tafsir|hadi[ts]|fi[kq]h|akhlak|sirah|\bdoa\b|\bnabi\b/],
+  ['Cerita & Novel', /novel|fiksi|fiction|cerita|cerpen|dongeng|sastra|puisi/],
+  ['Bahasa', /bahasa|english|grammar|vocabulary|conversation|toefl|ielts|mandarin|nahwu|shorof/],
+  ['Sains & Matematika', /sains|matematika|math|fisika|kimia|biologi|astronomi|science/],
+  ['Teknologi & Kesehatan', /teknologi|komputer|program|coding|internet|kesehatan|kedokteran|pertanian|teknik/],
+  ['Sejarah & Tokoh', /sejarah|biografi|tokoh|geografi|history/],
+  ['Sosial & Pengembangan Diri', /motivasi|psikologi|filsafat|bisnis|ekonomi|hukum|politik|sosial|manajemen|usaha/],
+  ['Seni & Olahraga', /\bseni\b|olahraga|musik|gambar|desain|fotografi/],
+  ['Pendidikan & Karier', /pendidikan|keguruan|parenting|karier|beasiswa/],
+  ['Referensi & Umum', /referensi|kamus|ensiklopedi|skripsi|jurnal/]
+];
+// berdasarkan NAMA kategori (kode kategori bisa diubah petugas, jadi tidak bisa diandalkan)
+const NAMA_KELOMPOK = [
+  ['Agama', /agama|islam|qur.?an|tafsir|had[ie]|fi[kq]h|sirah|dakwah|khotbah|akhla|qiyamat|aqidah|ibadah/],
+  ['Komik', /komik/], ['Cerita & Novel', /fiksi|novel|cerita|sastra \(/],
+  ['Pelajaran & Ujian', /utbk|ujian|pelajaran/], ['Bahasa', /bahasa|sastra indonesia/],
+  ['Sains & Matematika', /sains|matematika|fisika|kimia|biologi/],
+  ['Teknologi & Kesehatan', /komputer|teknologi|kesehatan|teknik|pertanian/],
+  ['Sejarah & Tokoh', /sejarah|biografi/], ['Seni & Olahraga', /seni|olahraga/],
+  ['Pendidikan & Karier', /pendidikan|karier/], ['Referensi & Umum', /referensi|karya|skripsi|metodologi/]
+];
+function kelompokKat(b) {
+  const k = (b.ddcs || [])[0]; if (!k) return '';
+  const n = String(mkName(k)).toLowerCase(), x = NAMA_KELOMPOK.find(y => y[1].test(n));
+  return x ? x[0] : 'Sosial & Pengembangan Diri';
+}
+const tebakKata = t => { const x = KATA_KELOMPOK.find(y => y[1].test(String(t || '').toLowerCase())); return x ? x[0] : ''; };
+function kelompokBuku(b) {
+  return b.kelompok || kelompokKat(b) || tebakKata(b.folder) || tebakKata(b.judul) || 'Lainnya';
+}
+/* Nama seri dari judul: "... Jilid 2", "... Vol. 3", "... #4", "Nama 2 - Subjudul" */
+function seriJudul(j) {
+  j = String(j || '').replace(/_/g, ' ').trim();
+  const m = j.match(/^(.{2,}?)[\s\-–,:.(\[]*(?:\b(?:jilid|jil|volume|vol|seri|series|part|bagian|book|episode|eps|chapter)\b\.?|#)\s*(?:\d{1,3}|[ivx]{1,5})(?![a-z0-9])/i)
+         || j.match(/^(.{3,}?)\s+\d{1,2}\s*[-–:]\s+\S/) || j.match(/^(.{3,}?)\s*[-–]\s*\d{1,3}$/);
+  if (!m || /\b(kelas|tahun|edisi)$/i.test(m[1])) return '';
+  return m[1].replace(/[\s\-–,:.(\[]+$/, '');
+}
+function calonSeri(b) {
+  if (b.seri) return b.seri === 'tanpa' ? '' : b.seri;
+  // judul 'Chapter 12 ...' tidak memuat nama seri: pakai nama folder
+  const j = /^\s*(ch\.?|chapter)\s*\d/i.test(b.judul) ? '' : seriJudul(b.judul);
+  if (j) return j;
+  // subfolder yang bukan folder kategori dianggap folder seri
+  const f = String(b.folder || '').split('/').pop();
+  return f && !KELOMPOK.some(k => k.toLowerCase() === f.toLowerCase()) && !/^(novel|komik|fiksi|non ?fiksi|agama|pelajaran|buku|ebook|e-book|pdf|umum|lain.*|koleksi.*|sains|bahasa|sejarah)$/i.test(f) ? f : '';
+}
+const urutJudul = (a, b) => String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+function ubinRak(attr, ikon, nama, ket) {
+  return `<button type="button" class="rak" ${attr}><span class="rk-i">${ikon}</span><b>${esc(nama)}</b><small>${esc(ket)}</small></button>`;
+}
+function rakRender(id, rows, all, q, kartu, kosong) {
+  const st = RAK[id], el = $(id);
+  // seri dihitung dari seluruh koleksi; folder seri baru dibuat bila isinya minimal 2 buku
+  const hit = {}, kunci = b => kelompokBuku(b) + '|' + calonSeri(b).toLowerCase();
+  all.forEach(b => { if (calonSeri(b)) hit[kunci(b)] = (hit[kunci(b)] || 0) + 1; });
+  const seriDari = b => calonSeri(b) && (b.seri || hit[kunci(b)] > 1) ? calonSeri(b) : '';
+  let daftar = rows, folder = [], nav = '';
+  if (!q) {
+    if (st.g && !rows.some(b => kelompokBuku(b) === st.g)) st.g = st.s = '';
+    if (!st.g) {
+      const c = {}; rows.forEach(b => { const g = kelompokBuku(b); c[g] = (c[g] || 0) + 1; });
+      folder = KELOMPOK.concat(Object.keys(c).filter(g => !KELOMPOK.includes(g))).filter(g => c[g])
+        .map(g => ubinRak(`data-rg="${esc(g)}"`, '📁', g, fmt(c[g]) + ' buku'));
+      daftar = [];
+    } else {
+      daftar = rows.filter(b => kelompokBuku(b) === st.g);
+      const grup = {};
+      daftar.forEach(b => { const s = seriDari(b); if (s) { const k = s.toLowerCase(); (grup[k] = grup[k] || { nama: s, isi: [] }).isi.push(b); } });
+      if (st.s && !grup[st.s]) st.s = '';
+      if (st.s) daftar = grup[st.s].isi;
+      else {
+        folder = Object.keys(grup).sort(urutJudul).map(k => ubinRak(`data-rs="${esc(k)}"`, '📚', grup[k].nama, 'Seri · ' + grup[k].isi.length + ' buku'));
+        daftar = daftar.filter(b => !seriDari(b));
+      }
+      nav = `<div class="rk-nav"><button type="button" class="lnk" data-rg="">Semua folder</button> › `
+        + (st.s ? `<button type="button" class="lnk" data-rg="${esc(st.g)}">${esc(st.g)}</button> › <b>${esc(grup[st.s].nama)}</b>` : `<b>${esc(st.g)}</b>`) + '</div>';
+    }
+  }
+  daftar = daftar.slice().sort((a, b) => urutJudul(a.judul, b.judul));
+  // "halaman": folder seri dulu, lalu buku
+  const tampilF = folder.slice(0, st.n), tampilB = daftar.slice(0, Math.max(0, st.n - tampilF.length));
+  const sisa = folder.length + daftar.length - tampilF.length - tampilB.length;
+  st.kodes = (!q && !st.g ? [] : (q || st.s ? daftar : rows.filter(b => kelompokBuku(b) === st.g))).map(b => b.kode);
+  el.innerHTML = nav + (tampilF.join('') + tampilB.map(kartu).join('') || '<div class="empty" style="grid-column:1/-1">' + kosong + '</div>')
+    + (sisa > 0 ? `<button type="button" class="b g rk-more" data-rm="1">Tampilkan lebih banyak (${fmt(sisa)} lagi)</button>` : '');
+  if (id === 'dGrid') infoAtur();
+}
+['dGrid', 'sGrid'].forEach(id => $(id).addEventListener('click', e => {
+  const t = e.target.closest('[data-rg],[data-rs],[data-rm],[data-atur]'); if (!t) return;
+  const st = RAK[id], d = t.dataset;
+  if (d.atur !== undefined) { aturSatu = d.atur; $('dAtur').open = true; infoAtur(); $('dAtur').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (d.rm) st.n += RAK_HAL;
+  else { if (d.rg !== undefined) { st.g = d.rg; st.s = ''; } else st.s = d.rs; st.n = RAK_HAL; aturSatu = ''; }
+  if (id === 'dGrid') renderDigital(); else renderSiswa();
+}));
+/* Petugas: atur seri / kelompok */
+let aturSatu = '', aturYakin = '';
+$('dKel').innerHTML = '<option value="">(tidak diubah)</option>' + KELOMPOK.map(k => `<option>${esc(k)}</option>`).join('');
+const sasaran = () => aturSatu ? [aturSatu] : (RAK.dGrid.kodes || []);
+function infoAtur() {
+  const n = sasaran().length, b = aturSatu && allBooks.find(x => x.kode === aturSatu);
+  aturYakin = '';
+  $('dAturInfo').textContent = b ? 'Berlaku untuk: ' + b.judul : n ? 'Berlaku untuk semua ' + fmt(n) + ' buku di folder / hasil pencarian ini.'
+    : 'Buka satu folder, cari judul, atau tekan "Folder / seri" pada sebuah buku.';
+}
+function kirimAtur(kel, seri) {
+  const k = sasaran(); if (!k.length) return show('dMsg', 'err', 'Belum ada buku yang dipilih.');
+  if (!kel && !seri) return show('dMsg', 'err', 'Isi nama seri atau pilih kelompok.');
+  const tanda = JSON.stringify([k.length, k[0], kel, seri]);
+  if (k.length > 1 && aturYakin !== tanda) { aturYakin = tanda; return show('dMsg', 'info', fmt(k.length) + ' buku akan diubah. Tekan sekali lagi untuk melanjutkan.'); }
+  show('dMsg', 'info', 'Menyimpan...');
+  google.script.run.withSuccessHandler(r => {
+    show('dMsg', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) { aturSatu = ''; $('dSeri').value = ''; $('dKel').value = ''; loadBooks(); }
+  }).withFailureHandler(e => show('dMsg', 'err', e.message)).aturKelompok(k, kel, seri);
+}
+$('btnAtur').onclick = () => kirimAtur($('dKel').value, $('dSeri').value.trim());
+$('btnAuto').onclick = () => kirimAtur('-', '-');
+function petakan() {
+  const bt = $('btnPeta'); bt.disabled = true; show('dMsg', 'info', 'Membaca nama folder di Drive... bisa beberapa menit, jangan tutup halaman.');
+  google.script.run.withSuccessHandler(r => {
+    if (r.ok && r.lanjut) return petakan();
+    bt.disabled = false; show('dMsg', r.ok ? 'ok' : 'err', r.ok ? 'Folder sudah dibaca.' : r.msg); loadBooks();
+  }).withFailureHandler(e => { bt.disabled = false; show('dMsg', 'err', e.message); loadBooks(); }).petakanFolder();
+}
+$('btnPeta').onclick = petakan;
 $('rClose').onclick = closeReader;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
 $('btnSync').onclick = () => {
   const bt = $('btnSync'); bt.disabled = true; show('dMsg', 'info', 'Memindai folder Drive...');
   google.script.run.withSuccessHandler(r => {
     bt.disabled = false; show('dMsg', r.ok ? 'ok' : 'err', r.msg);
-    if (r.ok) { $('dFolder').href = r.url; loadBooks(); }
+    if (r.ok) { $('dFolder').href = r.url; petakan(); }
   }).withFailureHandler(e => { bt.disabled = false; show('dMsg', 'err', e.message); }).scanFolderDigital();
 };
 function fileUI(b) {
@@ -3365,11 +3511,10 @@ function renderSiswa() {
   const q = $('sCari').value.toLowerCase();
   const rows = all.filter(b => (b.judul + ' ' + b.penulis).toLowerCase().includes(q) && (!fk || hasKat(b, fk)));
   $('sCount').textContent = rows.length + ' dari ' + all.length + ' buku';
-  $('sGrid').innerHTML = rows.length ? rows.map(b => { const p = progMap[b.kode];
-      return bkHTML(b, { attr: `data-baca="${esc(b.kode)}"`, fm: b.format, bar: p ? pct(p) : null, meta: p ? esc(infoHal(p)) : '' }); }).join('')
-    : '<div class="empty">Tidak ada buku yang cocok.</div>';
+  rakRender('sGrid', rows, all, q, b => { const p = progMap[b.kode];
+    return bkHTML(b, { attr: `data-baca="${esc(b.kode)}"`, fm: b.format, bar: p ? pct(p) : null, meta: p ? esc(infoHal(p)) : '' }); }, 'Tidak ada buku yang cocok.');
 }
-$('sCari').oninput = $('sKat').onchange = renderSiswa;
+$('sCari').oninput = $('sKat').onchange = () => { RAK.sGrid.n = RAK_HAL; renderSiswa(); };
 $('sTiles').onclick = e => {
   const t = e.target.closest('[data-kat]'); if (!t) return;
   $('sKat').value = $('sKat').value === t.dataset.kat ? '' : t.dataset.kat;
