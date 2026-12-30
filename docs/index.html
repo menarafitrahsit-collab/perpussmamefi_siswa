@@ -407,10 +407,6 @@ main{max-width:1560px;margin:0 auto}
   #rFrame { display:block; width:100%; height:100%; border:0; background:#fff; }
   @media (min-width:700px) { #dGrid, #sGrid { grid-template-columns:repeat(4,1fr); } }
   @media (min-width:1100px) { #dGrid, #sGrid { grid-template-columns:repeat(6,1fr); } }
-  .rak { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; text-align:left; padding:14px; border:1px solid var(--bd); border-radius:12px; background:var(--card); color:var(--tx); font:inherit; cursor:pointer; }
-  .rak:hover { border-color:var(--pri); }
-  .rak .rk-i { font-size:30px; line-height:1; } .rak b { font-size:14px; overflow-wrap:anywhere; } .rak small { color:var(--mut); }
-  .rk-nav, .rk-more { grid-column:1/-1; } .rk-nav { font-size:14px; overflow-wrap:anywhere; }
 /* ===================== TEMA GELAP — mengikuti referensi UI perpustakaan ===================== */
 :root{--bg:#16272a;--sidebg:#1f3438;--card:#213338;--card2:#2a444a;--bd:#2f4b51;--tx:#d9eeee;--mut:#8aa9ac;--pri:#fdd56b;--on:#1a2b2e;--ok:#7fd6a4;--err:#ff8a7a;--side:76px;color-scheme:dark}
 *{scrollbar-color:#3a5a61 transparent}
@@ -739,6 +735,47 @@ html.cerah .kt:hover .ktn,html.cerah .kt.hot .ktn{color:var(--on)}
 .ovl{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,30,35,.6)}
 .ovl .card{width:100%;max-width:380px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 html.cerah .sbox input,.sbox input{background:none;border:0}
+/* ===== Perpustakaan digital & kartu edit (rapi) ===== */
+.tb{display:flex;flex-direction:column;gap:8px}
+.tb input,.tb select{margin:0;padding:8px 10px;font-size:14px;width:100%;min-width:0}
+.tb-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tb .b,.tb a.b{margin:0;padding:6px 11px;font-size:12.5px;line-height:18px;border-radius:8px;border:0;text-decoration:none;font-weight:600;width:auto}
+.tb a.b.g{background:var(--card2,#eef1f5);color:var(--tx)} html.cerah .tb a.b.g{background:#e4f1f3}
+.tb #dCount{margin:0 0 0 auto;padding:0;font-size:12px}
+#dAtur summary{display:none} #dAtur .empty{padding:0 0 6px;font-size:12px}
+.tb-a{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:700px){.tb-a{grid-template-columns:1fr 1.4fr auto auto}}
+.rk-cats,.rk-nav,.rk-folders,.rk-more,.rk-empty{grid-column:1/-1;min-width:0}
+.rk-cats{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.rk-cat{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.rk-cat>span:first-child{font-size:20px} .rk-cat b{display:block;font-size:13px;line-height:17px} .rk-cat small{display:block;font-size:11px;line-height:14px;opacity:.7}
+.rk-cat.on{background:var(--acc,#0a8b97);border-color:var(--acc,#0a8b97);color:#fff}
+.rk-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.rak{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.rak b{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rak small{font-size:11px;color:var(--mut)}
+.rak:hover,.rk-cat:hover{border-color:var(--acc,#0a8b97)}
+.rk-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px} .rk-nav small{color:var(--mut)}
+.rk-back{border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:12.5px;padding:5px 10px;cursor:pointer}
+.rk-empty{text-align:center;padding:24px 12px}
+.dact{display:flex;gap:6px;margin-top:8px}
+.dcard .dact button{flex:1;min-width:0;padding:4px 2px;font:inherit;font-size:11.5px;line-height:18px;border:1px solid var(--bd);border-radius:7px;background:transparent;color:var(--tx);cursor:pointer;white-space:nowrap}
+.dcard .dact button:hover{border-color:var(--acc,#0a8b97)}
+#editCard{padding:0 16px 14px}
+#editCard .e-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;margin:0 -16px 8px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);font-size:14px;touch-action:none;user-select:none}
+#editCard .e-head button{border:0;background:transparent;color:var(--tx);font-size:16px;padding:4px 8px;cursor:pointer}
+#editCard label{margin:8px 0 3px}
+#editCard input:not([type=checkbox]),#editCard .mk-btn{padding:7px 10px;font-size:14px;border-radius:8px;margin:0}
+#editCard #e_file{margin-top:8px}
+#editCard .b{padding:6px 12px;font-size:13px;margin-top:8px;border-radius:8px}
+#editCard .e-cov{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px} #editCard .e-cov .b{margin:0}
+#editCard .e-foot{position:sticky;bottom:-14px;z-index:2;margin:10px -16px 0;padding:2px 16px 10px;background:var(--card);border-top:1px solid var(--bd)}
+#editCard #btnHapus{width:auto;background:transparent;color:#d6453a;border:1px solid #d6453a}
+@media(max-width:699px){#editCard input:not([type=checkbox]){font-size:16px}}
+@media(min-width:700px){
+  #editCard{width:min(560px,94vw);transform:translate(calc(-50% + var(--ex,0px)),var(--ey,0px));box-shadow:0 0 0 300vmax rgba(0,0,0,.45)}
+  #editCard .e-head{cursor:move}
+}
 </style>
 </head>
 <body class="home">
@@ -896,16 +933,16 @@ html.cerah .sbox input,.sbox input{background:none;border:0}
   </section>
 
     <div class="card hide" id="editCard">
-      <b style="font-size:14px">Edit buku <span id="e_kode"></span></b>
+      <div id="eHead" class="e-head"><b>Edit buku <span id="e_kode"></span></b><button type="button" id="eTutup" aria-label="Tutup">✕</button></div>
       <div id="e_info" style="font-size:12px;color:var(--mut);margin-top:2px"></div>
       <label>Cover buku</label>
       <div style="display:flex;gap:12px;align-items:center">
         <img id="e_coverImg" alt="" style="width:66px;height:94px;object-fit:cover;border-radius:6px;background:#eee;flex:0 0 auto">
-        <div style="flex:1">
-          <button class="b" id="btnCoverKamera" style="margin:0;width:100%">📷 Buka kamera</button>
-          <button class="b g" id="btnCoverPilih" style="margin:8px 0 0;width:100%">🖼️ Pilih dari galeri</button>
-          <button class="b" id="btnCoverCari" style="margin:8px 0 0;width:100%;background:var(--ok)">🔍 Cari cover di internet</button>
-          <button class="b g" id="btnCoverHapus" style="margin:8px 0 0;width:100%">Hapus cover</button>
+        <div class="e-cov">
+          <button class="b g" id="btnCoverKamera">📷 Kamera</button>
+          <button class="b g" id="btnCoverPilih">🖼️ Galeri</button>
+          <button class="b g" id="btnCoverCari">🔍 Cari online</button>
+          <button class="b g" id="btnCoverHapus">🗑️ Hapus cover</button>
           <input type="file" id="e_coverFile" accept="image/*" class="hide">
           <input type="file" id="e_coverCam" accept="image/*" capture="environment" class="hide">
         </div>
@@ -941,11 +978,11 @@ html.cerah .sbox input,.sbox input{background:none;border:0}
       <input id="e_file" placeholder="Tempel link atau ID file Google Drive">
       <div class="row"><button class="b g" id="btnFileHubung" style="margin:8px 0 0">🔗 Hubungkan file</button><button class="b g hide" id="btnFileLepas" style="margin:8px 0 0">Lepas file</button></div>
       <div id="msgFile" class="msg"></div>
-      <div class="row">
+      <div class="row e-foot">
         <button class="b" id="btnEditSimpan">Simpan perubahan</button>
         <button class="b g" id="btnEditBatal">Batal</button>
       </div>
-      <button class="b red" id="btnHapus" style="width:100%">Hapus buku</button>
+      <button class="b red" id="btnHapus">Hapus buku</button>
       <div id="delBox" class="hide" style="margin-top:8px">
         <div style="font-size:14px">Hapus buku ini dari perpustakaan? Tindakan ini tidak bisa dibatalkan.</div>
         <div class="row">
@@ -958,25 +995,29 @@ html.cerah .sbox input,.sbox input{background:none;border:0}
 
   <!-- PERPUSTAKAAN DIGITAL (file buku di Google Drive) -->
   <section id="digital" class="hide">
-    <div class="card">
-      <div class="row" style="margin-bottom:8px">
-        <select id="dJenjang"><option value="">Semua jenjang</option><option>SD</option><option>SMP</option><option>SMA</option></select>
-        <select id="dKat"></select>
+    <div class="card tb">
+      <input id="dCari" placeholder="Cari buku digital..." aria-label="Cari buku digital">
+      <div class="tb-f">
+        <select id="dJenjang" aria-label="Jenjang"><option value="">Semua jenjang</option><option>SD</option><option>SMP</option><option>SMA</option></select>
+        <select id="dKat" aria-label="Kategori"></select>
       </div>
-      <a href="#" class="katOpen" data-sel="" style="display:inline-block;margin-bottom:8px;color:var(--pri);font-size:13px;text-decoration:none">＋ Tambah / kelola kategori</a>
-      <input id="dCari" placeholder="Cari buku digital...">
-      <div class="row" style="margin-top:8px">
-        <button class="b" id="btnSync" style="margin:0">🔄 Sinkronkan folder Drive</button>
-        <a class="b g" id="dFolder" href="#" target="_blank" rel="noopener" style="margin:0;text-align:center;text-decoration:none;padding:10px 14px;border-radius:8px;background:#eef1f5;color:var(--tx);font-size:15px">📁 Buka folder</a>
+      <div class="tb-b">
+        <button class="b" id="btnSync">🔄 Sinkronkan</button>
+        <button class="b g" id="btnPeta" title="Baca nama folder dari Drive">🗂️ Baca folder</button>
+        <a class="b g" id="dFolder" href="#" target="_blank" rel="noopener">📁 Buka Drive</a>
+        <button class="b g" id="btnAturBuka" type="button">✏️ Atur seri</button>
+        <a href="#" class="katOpen b g" data-sel="">＋ Kategori</a>
+        <span class="empty" id="dCount"></span>
       </div>
-      <button class="b g" id="btnPeta" style="margin:8px 0 0">🗂️ Baca nama folder dari Drive</button>
-      <details id="dAtur" style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">Atur folder / seri</summary>
-        <div class="empty" id="dAturInfo" style="padding:6px 0"></div>
-        <label style="font-size:13px" for="dKel">Kelompok</label><select id="dKel"></select>
-        <label style="font-size:13px" for="dSeri">Nama seri</label><input id="dSeri" maxlength="60" placeholder="Kosong = tidak diubah">
-        <div class="row" style="margin-top:8px"><button class="b" id="btnAtur" style="margin:0">Terapkan</button><button class="b g" id="btnAuto" style="margin:0">Kembalikan otomatis</button></div>
+      <details id="dAtur"><summary></summary>
+        <div class="empty" id="dAturInfo"></div>
+        <div class="tb-a">
+          <select id="dKel" aria-label="Kelompok"></select>
+          <input id="dSeri" maxlength="60" placeholder="Nama seri (ketik tanpa = bukan seri)" aria-label="Nama seri">
+          <button class="b" id="btnAtur">Terapkan</button>
+          <button class="b g" id="btnAuto">Otomatis</button>
+        </div>
       </details>
-      <div class="empty" id="dCount" style="margin-top:6px"></div>
       <div id="dMsg" class="msg"></div>
     </div>
     <div id="dGrid"></div>
@@ -2858,7 +2899,7 @@ function renderDigital() {
     <div class="dt" title="${esc(b.judul)}" data-baca="${esc(b.kode)}">${esc(b.judul)}</div>
     <div class="ds" title="${esc(b.penulis)}">${esc(b.penulis || '—')}</div>
     <div class="ds ${b.ddc ? '' : 'late'}">${b.ddc ? esc(b.ddc + ' · ' + b.kategori) : '⚠ Belum ada kategori'}</div>
-    <button class="b g" style="margin:6px 0 0;padding:6px;font-size:12px;width:100%" data-edit="${esc(b.kode)}">✏️ Edit / kategori</button><button class="b g" style="margin:4px 0 0;padding:6px;font-size:12px;width:100%" data-atur="${esc(b.kode)}">📁 Folder / seri</button></div>`;
+    <div class="dact"><button type="button" data-edit="${esc(b.kode)}" title="Edit buku dan kategori">✏️ Edit</button><button type="button" data-atur="${esc(b.kode)}" title="Atur folder / seri">📁 Seri</button></div></div>`;
   rakRender('dGrid', rows, all, q, kartu, all.length ? 'Tidak ada yang cocok.' : 'Belum ada buku digital. Tekan "Sinkronkan folder Drive" atau hubungkan file lewat Edit buku.');
 }
 ['dCari', 'dJenjang', 'dKat'].forEach(i => $(i).oninput = () => { RAK.dGrid.n = RAK_HAL; renderDigital(); });
@@ -2918,8 +2959,11 @@ function calonSeri(b) {
   return f && !KELOMPOK.some(k => k.toLowerCase() === f.toLowerCase()) && !/^(novel|komik|fiksi|non ?fiksi|agama|pelajaran|buku|ebook|e-book|pdf|umum|lain.*|koleksi.*|sains|bahasa|sejarah)$/i.test(f) ? f : '';
 }
 const urutJudul = (a, b) => String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
-function ubinRak(attr, ikon, nama, ket) {
-  return `<button type="button" class="rak" ${attr}><span class="rk-i">${ikon}</span><b>${esc(nama)}</b><small>${esc(ket)}</small></button>`;
+const IKON_KEL = { 'Cerita & Novel': '📖', 'Komik': '💬', 'Agama': '🕌', 'Pelajaran & Ujian': '🎓', 'Bahasa': '🔤', 'Sains & Matematika': '🔬',
+  'Teknologi & Kesehatan': '💻', 'Sejarah & Tokoh': '🏛️', 'Sosial & Pengembangan Diri': '🌱', 'Seni & Olahraga': '🎨', 'Pendidikan & Karier': '🧭', 'Referensi & Umum': '📚', 'Lainnya': '📦' };
+const LAIN = '__lain';
+function ubinRak(nama, jml, kunciSeri) {
+  return `<button type="button" class="rak" data-rs="${esc(kunciSeri)}" title="${esc(nama)}"><span>${kunciSeri === LAIN ? '📄' : '📁'}</span><b>${esc(nama)}</b><small>${fmt(jml)}</small></button>`;
 }
 function rakRender(id, rows, all, q, kartu, kosong) {
   const st = RAK[id], el = $(id);
@@ -2927,35 +2971,43 @@ function rakRender(id, rows, all, q, kartu, kosong) {
   const hit = {}, kunci = b => kelompokBuku(b) + '|' + calonSeri(b).toLowerCase();
   all.forEach(b => { if (calonSeri(b)) hit[kunci(b)] = (hit[kunci(b)] || 0) + 1; });
   const seriDari = b => calonSeri(b) && (b.seri || hit[kunci(b)] > 1) ? calonSeri(b) : '';
-  let daftar = rows, folder = [], nav = '';
+  const lama = el.querySelector('.rk-cats'), geser = lama ? lama.scrollLeft : 0;
+  let daftar = rows, folder = [], atas = '', isi = [], pesan = kosong;
   if (!q) {
     if (st.g && !rows.some(b => kelompokBuku(b) === st.g)) st.g = st.s = '';
-    if (!st.g) {
-      const c = {}; rows.forEach(b => { const g = kelompokBuku(b); c[g] = (c[g] || 0) + 1; });
-      folder = KELOMPOK.concat(Object.keys(c).filter(g => !KELOMPOK.includes(g))).filter(g => c[g])
-        .map(g => ubinRak(`data-rg="${esc(g)}"`, '📁', g, fmt(c[g]) + ' buku'));
-      daftar = [];
-    } else {
-      daftar = rows.filter(b => kelompokBuku(b) === st.g);
-      const grup = {};
-      daftar.forEach(b => { const s = seriDari(b); if (s) { const k = s.toLowerCase(); (grup[k] = grup[k] || { nama: s, isi: [] }).isi.push(b); } });
-      if (st.s && !grup[st.s]) st.s = '';
-      if (st.s) daftar = grup[st.s].isi;
-      else {
-        folder = Object.keys(grup).sort(urutJudul).map(k => ubinRak(`data-rs="${esc(k)}"`, '📚', grup[k].nama, 'Seri · ' + grup[k].isi.length + ' buku'));
-        daftar = daftar.filter(b => !seriDari(b));
+    const c = {}; rows.forEach(b => { const g = kelompokBuku(b); c[g] = (c[g] || 0) + 1; });
+    atas = '<div class="rk-cats">' + KELOMPOK.concat(Object.keys(c).filter(g => !KELOMPOK.includes(g))).filter(g => c[g]).map(g =>
+      `<button type="button" class="rk-cat${g === st.g ? ' on' : ''}" data-rg="${esc(g)}" aria-pressed="${g === st.g}"><span>${IKON_KEL[g] || '📁'}</span><span><b>${esc(g)}</b><small>${fmt(c[g])} buku</small></span></button>`).join('') + '</div>';
+    daftar = st.g ? rows.filter(b => kelompokBuku(b) === st.g) : [];
+    isi = daftar;
+    if (!st.g) { if (rows.length) pesan = 'Pilih folder di atas untuk melihat bukunya, atau ketik judul di kolom pencarian.'; }
+    else {
+      const grup = {}, lepas = [];
+      daftar.forEach(b => { const s = seriDari(b); if (s) { const k = s.toLowerCase(); (grup[k] = grup[k] || { nama: s, isi: [] }).isi.push(b); } else lepas.push(b); });
+      const kunciGrup = Object.keys(grup).sort(urutJudul);
+      if (st.s && !(st.s === LAIN ? lepas.length && kunciGrup.length : grup[st.s])) st.s = '';
+      if (st.s) {
+        daftar = isi = st.s === LAIN ? lepas : grup[st.s].isi;
+        atas += `<div class="rk-nav"><button type="button" class="rk-back" data-rg="${esc(st.g)}" data-kembali="1">‹ ${esc(st.g)}</button><b>${esc(st.s === LAIN ? 'Buku lainnya' : grup[st.s].nama)}</b><small>${fmt(daftar.length)} buku</small></div>`;
+      } else if (kunciGrup.length) {
+        // ada folder seri: tampilkan folder saja, buku tanpa seri dikumpulkan di "Buku lainnya"
+        folder = kunciGrup.map(k => ubinRak(grup[k].nama, grup[k].isi.length, k));
+        if (lepas.length) folder.push(ubinRak('Buku lainnya', lepas.length, LAIN));
+        daftar = [];
       }
-      nav = `<div class="rk-nav"><button type="button" class="lnk" data-rg="">Semua folder</button> › `
-        + (st.s ? `<button type="button" class="lnk" data-rg="${esc(st.g)}">${esc(st.g)}</button> › <b>${esc(grup[st.s].nama)}</b>` : `<b>${esc(st.g)}</b>`) + '</div>';
     }
   }
   daftar = daftar.slice().sort((a, b) => urutJudul(a.judul, b.judul));
-  // "halaman": folder seri dulu, lalu buku
-  const tampilF = folder.slice(0, st.n), tampilB = daftar.slice(0, Math.max(0, st.n - tampilF.length));
-  const sisa = folder.length + daftar.length - tampilF.length - tampilB.length;
-  st.kodes = (!q && !st.g ? [] : (q || st.s ? daftar : rows.filter(b => kelompokBuku(b) === st.g))).map(b => b.kode);
-  el.innerHTML = nav + (tampilF.join('') + tampilB.map(kartu).join('') || '<div class="empty" style="grid-column:1/-1">' + kosong + '</div>')
+  const tampil = daftar.slice(0, st.n), sisa = daftar.length - tampil.length;
+  st.kodes = (q ? daftar : isi).map(b => b.kode);
+  el.innerHTML = atas
+    + (folder.length ? '<div class="rk-folders">' + folder.join('') + '</div>' : (tampil.map(kartu).join('') || '<div class="empty rk-empty">' + pesan + '</div>'))
     + (sisa > 0 ? `<button type="button" class="b g rk-more" data-rm="1">Tampilkan lebih banyak (${fmt(sisa)} lagi)</button>` : '');
+  const baris = el.querySelector('.rk-cats');
+  if (baris) {
+    baris.scrollLeft = geser;
+    baris.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && baris.scrollWidth > baris.clientWidth) { e.preventDefault(); baris.scrollLeft += e.deltaY; } };
+  }
   if (id === 'dGrid') infoAtur();
 }
 ['dGrid', 'sGrid'].forEach(id => $(id).addEventListener('click', e => {
@@ -2963,7 +3015,7 @@ function rakRender(id, rows, all, q, kartu, kosong) {
   const st = RAK[id], d = t.dataset;
   if (d.atur !== undefined) { aturSatu = d.atur; $('dAtur').open = true; infoAtur(); $('dAtur').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (d.rm) st.n += RAK_HAL;
-  else { if (d.rg !== undefined) { st.g = d.rg; st.s = ''; } else st.s = d.rs; st.n = RAK_HAL; aturSatu = ''; }
+  else { if (d.rg !== undefined) { st.g = d.rg === st.g && !st.s && !d.kembali ? '' : d.rg; st.s = ''; } else st.s = d.rs; st.n = RAK_HAL; aturSatu = ''; }
   if (id === 'dGrid') renderDigital(); else renderSiswa();
 }));
 /* Petugas: atur seri / kelompok */
@@ -2997,6 +3049,28 @@ function petakan() {
   }).withFailureHandler(e => { bt.disabled = false; show('dMsg', 'err', e.message); loadBooks(); }).petakanFolder();
 }
 $('btnPeta').onclick = petakan;
+$('btnAturBuka').onclick = () => { $('dAtur').open = !$('dAtur').open; infoAtur(); };
+/* ----- Kartu edit buku: bisa digeser (layar lebar) ----- */
+(function () {
+  const kartu = $('editCard'), kepala = $('eHead'); if (!kartu || !kepala) return;
+  let awal = null, x = 0, y = 0;
+  const pasang = () => { kartu.style.setProperty('--ex', x + 'px'); kartu.style.setProperty('--ey', y + 'px'); };
+  kepala.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || innerWidth < 700) return;
+    awal = { px: e.clientX - x, py: e.clientY - y }; kepala.setPointerCapture(e.pointerId);
+  });
+  kepala.addEventListener('pointermove', e => {
+    if (!awal) return;
+    const mx = (innerWidth + kartu.offsetWidth) / 2 - 80;
+    x = Math.max(-mx, Math.min(mx, e.clientX - awal.px));
+    y = Math.max(-kartu.offsetTop, Math.min(innerHeight - kartu.offsetTop - 60, e.clientY - awal.py));
+    pasang();
+  });
+  kepala.onpointerup = kepala.onpointercancel = () => { awal = null; };
+  // setiap kali dibuka, kembali ke tengah
+  new MutationObserver(() => { if (kartu.classList.contains('hide')) { x = y = 0; pasang(); } }).observe(kartu, { attributes: true, attributeFilter: ['class'] });
+  $('eTutup').onclick = () => $('btnEditBatal').click();
+})();
 $('rClose').onclick = closeReader;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
 $('btnSync').onclick = () => {
